@@ -4,10 +4,12 @@ import unittest
 from fastapi import HTTPException
 
 os.environ["DATABASE_PATH"] = os.path.join(tempfile.gettempdir(), "voice_saathi_test.db")
-from app.main import init_db, bill_for, lang_code, reply, Chat, Pay, assistant, payment
+from app.main import DB, init_db, bill_for, lang_code, reply, Chat, Pay, assistant, payment
 
 class VoiceSaathiFlowTests(unittest.TestCase):
     def setUp(self):
+        if os.path.exists(DB):
+            os.remove(DB)
         init_db()
 
     def test_language_detection_supports_three_languages(self):
