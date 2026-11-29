@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from uuid import uuid4
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -138,3 +139,10 @@ def payment(data: Pay):
         c.execute("INSERT INTO payments VALUES(?,?,?,?)", (txn,data.consumer_number,b["amount"],created))
         c.execute("UPDATE bills SET status='PAID', txn=? WHERE consumer=?", (txn,data.consumer_number))
     return {"success":True,"transaction_id":txn,"amount":b["amount"],"created_at":created,"status":"SUCCESS","bill":bill_for(data.consumer_number),"simulation":True}
+
+
+# Serve the production Vite build from the same service on Render.
+# API routes above take precedence; all other paths are handled by the SPA.
+FRONTEND_DIST = Path(os.getenv("FRONTEND_DIST", "/app/frontend_dist"))
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
